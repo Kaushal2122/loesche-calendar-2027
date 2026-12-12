@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="Loesche India Pvt. Ltd., Noida — Calendar 2027">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Loesche India Calendar 2027</title>
+<style>
+:root{color-scheme:light;--green:#164b3d;--green2:#dff3e8;--line:#d9e2dc;--ink:#17231d;--muted:#63736a;--paper:#f5f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:22px max(18px,calc((100% - 980px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand small{letter-spacing:.12em;font-weight:700;opacity:.85}.brand h1{margin:4px 0;font-size:clamp(22px,4vw,32px)}.brand p{margin:0;font-size:13px;opacity:.8}
+main{max-width:980px;margin:22px auto;padding:0 14px 35px;display:grid;gap:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 9px #183b2710}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button,input{font:inherit}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #80bca1;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green)}.month-title{font-size:22px;font-weight:750}
+.week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.week{margin:14px 0 8px;color:var(--muted);font-size:12px;font-weight:700}
+.day{min-height:54px;padding:6px 2px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border-radius:10px;font-size:14px}.day.empty{border:0;background:transparent}.day.weekend{color:#b34c4c}.day.holiday{background:var(--green2);color:#145b39;font-weight:750;border-color:#c1e3ce}.day.selected{outline:2px solid var(--green);outline-offset:-2px}.dot{width:5px;height:5px;border-radius:50%;background:#16834a}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.month-btn{padding:8px 4px;font-size:13px}.month-btn.active{background:var(--green2);border-color:#8fc6a5;font-weight:750}
+.detail{background:#f5faf6;border-radius:10px;padding:12px;min-height:60px}.holiday-list{display:grid;gap:0}.holiday-row{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px}.holiday-row small{display:block;color:var(--muted);margin-top:2px}.tag{font-size:11px;font-weight:750;background:var(--green2);color:#145b39;border-radius:7px;padding:5px 7px;white-space:nowrap}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:white}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:4px 0 20px}
+@media(max-width:520px){main{margin-top:12px}.panel{padding:12px}.day{min-height:45px;font-size:13px}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.toolbar button{padding:8px 9px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><small>LOESCHE INDIA PVT. LTD.</small><h1>Calendar 2027</h1><p>Noida · Company calendar reference</p></div><button id="installBtn" class="primary" hidden>Install app</button></header>
+<main>
+<section class="panel">
+ <div class="toolbar"><div><div style="font-size:12px;color:var(--muted)">SELECTED MONTH</div><div id="monthTitle" class="month-title">January 2027</div></div><div class="toolbar"><button id="prev">← Previous</button><button id="next">Next →</button></div></div>
+ <div class="week"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div><div>SUN</div></div>
+ <div id="calendarGrid" class="days"></div>
+ <p style="font-size:12px;color:var(--muted);margin:12px 0 0">Green dates indicate holidays listed in the supplied company calendar.</p>
+</section>
+<section class="panel"><strong>Selected date</strong><div id="dateInfo" class="detail" style="margin-top:9px;color:var(--muted)">Select a date to view details.</div></section>
+<section class="panel"><div class="toolbar"><strong>Jump to month</strong><button id="thisMonth">January</button></div><div id="monthButtons" class="months" style="margin-top:12px"></div></section>
+<section class="panel"><div class="toolbar"><strong>Company Holiday List – 2027</strong><span id="holidayCount" style="font-size:12px;color:var(--muted)"></span></div><input id="holidaySearch" type="search" placeholder="Search holiday or month…" aria-label="Search holidays"><div id="holidayList" class="holiday-list"></div><p style="font-size:12px;color:var(--muted);margin-bottom:0">Holiday names and dates are transcribed from the supplied one-page Loesche India calendar. The PDF also states “Reserved Day (OCT-DEC27)” without giving a specific date; it is therefore not assigned to a calendar day. Verify variable lunar dates with the company before making leave plans.</p></section>
+<footer>LOESCHE INDIA PVT. LTD. · NOIDA · 2027<br>Works offline after the first successful visit while hosted on HTTPS or localhost.</footer>
+</main>
+<script>
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+// Transcribed from the supplied Loesche India Calendar 2027 PDF.
+const holidays=[
+[0,1,"New Year's Day"],[0,26,"Republic Day"],
+[2,6,"Maha Shivratri"],[2,10,"Id-ul-Fitr"],[2,23,"HOLI"],[2,26,"Good Friday"],
+[3,15,"Ram Navami"],[3,19,"Mahavir Jayanti"],
+[4,17,"Id-ul-Fitr (Bakrid)"],[4,20,"Buddha Purnima"],
+[5,16,"Muharram"],[7,15,"Independence Day"],[7,19,"Raksha Bandhan"],
+[7,25,"Janmashtami"],[8,4,"Ganesh Chaturthi"],
+[9,2,"Mahatma Gandhi's Birthday"],[9,8,"Maha Navami"],[9,9,"Dussehra"],
+[9,29,"Diwali (Deepavali)"],[9,30,"Govardhan puja"],
+[10,14,"Guru Nanak's Birthday"],[11,25,"Christmas Day"]
+];
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const holidayMap=new Map(holidays.map(h=>[`${h[0]}-${h[1]}`,h[2]]));
+let month=0,selected=null;
+const $=id=>document.getElementById(id);
+function render(){
+ $("monthTitle").textContent=months[month]+" 2027";
+ $("calendarGrid").innerHTML="";
+ const offset=(new Date(2027,month,1).getDay()+6)%7,total=new Date(2027,month+1,0).getDate();
+ for(let i=0;i<offset;i++){const e=document.createElement("div");e.className="day empty";$("calendarGrid").append(e)}
+ for(let d=1;d<=total;d++){
+  const w=(offset+d-1)%7,h=holidayMap.get(`${month}-${d}`),e=document.createElement("button");
+  e.className="day"+(h?" holiday":"")+(w>=5&&!h?" weekend":"")+(selected===`${month}-${d}`?" selected":"");
+  e.innerHTML=`<span>${d}</span>${h?'<span class="dot"></span>':""}`;e.title=h||days[w];
+  e.addEventListener("click",()=>{selected=`${month}-${d}`;render();showDate(d,w,h)});$("calendarGrid").append(e);
+ }
+ [...document.querySelectorAll(".month-btn")].forEach((b,i)=>b.classList.toggle("active",i===month));
+ if(!selected||!selected.startsWith(month+"-"))$("dateInfo").textContent="Select a date to view details.";
+}
+function showDate(d,w,h){$("dateInfo").innerHTML=`<strong>${days[w]}, ${d} ${months[month]} 2027</strong><div style="margin-top:4px">${h?`<span style="color:#145b39;font-weight:700">Company holiday: ${h}</span>`:"No holiday is listed for this date in the supplied calendar."}</div>`}
+months.forEach((n,i)=>{const b=document.createElement("button");b.className="month-btn";b.textContent=n.slice(0,3);b.onclick=()=>{month=i;selected=null;render()};$("monthButtons").append(b)});
+function renderHolidays(q=""){
+ const rows=holidays.filter(h=>(h[2]+" "+h[1]+" "+months[h[0]]).toLowerCase().includes(q.toLowerCase()));
+ $("holidayCount").textContent=rows.length+" listed holidays";$("holidayList").innerHTML="";
+ rows.forEach(h=>{const b=document.createElement("button");b.className="holiday-row";b.innerHTML=`<span><strong>${h[2]}</strong><small>${months[h[0]]} ${h[1]}, 2027</small></span><span class="tag">HOLIDAY</span>`;b.onclick=()=>{month=h[0];selected=`${h[0]}-${h[1]}`;render();showDate(h[1],(new Date(2027,h[0],h[1]).getDay()+6)%7,h[2]);$("calendarGrid").scrollIntoView({behavior:"smooth",block:"center"})};$("holidayList").append(b)});
+}
+$("prev").onclick=()=>{month=(month+11)%12;selected=null;render()};
+$("next").onclick=()=>{month=(month+1)%12;selected=null;render()};
+$("thisMonth").onclick=()=>{month=0;selected=null;render()};
+$("holidaySearch").addEventListener("input",e=>renderHolidays(e.target.value));
+render();renderHolidays();
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").hidden=false});
+$("installBtn").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").hidden=true});
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+</script>
+</body></html>
